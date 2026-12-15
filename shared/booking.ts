@@ -121,8 +121,33 @@ export const toMinutes = (hhmm: string) => {
 export const toHHMM = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
+/**
+ * Exceptions to the weekly schedule (holidays). Dates inclusive, "YYYY-MM-DD".
+ * closed: the services that cannot be booked, or "all" for the whole day.
+ * except: weekdays (0 = Sunday … 6 = Saturday) the rule does not apply to.
+ */
+export interface DateRule {
+  from: string;
+  to: string;
+  closed: ServiceId[] | "all";
+  except?: number[];
+}
+
+export const DATE_RULES: DateRule[] = [
+  // Festtage 2026/27: mittags geschlossen (Sonntag 27.12. und 3.1. ganztags offen), Neujahr geschlossen
+  { from: "2026-12-24", to: "2027-01-02", closed: ["lunch"], except: [0] },
+  { from: "2027-01-01", to: "2027-01-01", closed: "all" },
+];
+
 export function servicesFor(date: string): ServiceWindow[] {
-  return WEEK[weekdayOf(date)] ?? [];
+  const wd = weekdayOf(date);
+  let list = WEEK[wd] ?? [];
+  for (const r of DATE_RULES) {
+    if (date < r.from || date > r.to || r.except?.includes(wd)) continue;
+    const closed = r.closed;
+    list = closed === "all" ? [] : list.filter((s) => !closed.includes(s.id));
+  }
+  return list;
 }
 
 export function slotsFor(service: ServiceWindow): string[] {
