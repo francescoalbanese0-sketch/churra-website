@@ -30,6 +30,14 @@
   animation: pulse 1.6s ease-in-out infinite;
 }
 
+/* animated picanha skewer (replaces the old glowing dot) */
+.spit {
+  display: block;
+  width: clamp(110px, 24vw, 150px);
+  height: auto;
+  filter: drop-shadow(0 0 22px rgba(255, 106, 43, 0.22));
+}
+
 .mark {
   font-family: var(--font-ui);
   font-size: 0.72rem;

@@ -62,7 +62,7 @@ export function Loader({ onDone }: LoaderProps) {
   return (
     <div ref={rootRef} className={styles.loader} aria-hidden="true">
       <div ref={emberWrapRef} className={styles.emberWrap}>
-        <div className={styles.ember} />
+        <img className={styles.spit} src="/brand/churra-loader.webp" alt="" width={150} height={150} />
       </div>
       <span ref={markRef} className={styles.mark}>
         CHURRA
