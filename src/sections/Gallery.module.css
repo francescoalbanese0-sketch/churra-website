@@ -58,13 +58,14 @@
 
 .frame {
   position: relative;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 9 / 16;
   max-height: 68vh;
   overflow: hidden;
   background: var(--charcoal);
 }
 
-.frame img {
+.frame img,
+.frame video {
   position: absolute;
   inset: 0 -8%;
   width: 116%;

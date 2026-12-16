@@ -4,15 +4,11 @@ import { useReducedMotion } from "../lib/useReducedMotion";
 import { useIsMobile } from "../lib/useMediaQuery";
 import styles from "./Gallery.module.css";
 
+// Echte Aufnahmen aus dem Churra: kurze Loops ohne Ton (9:16).
 const ITEMS = [
-  { src: "/photos/spiesse-am-tisch.jpg", title: "Vom Spiess an den Tisch", note: "Wurst, Huhn, Rind – Runde um Runde." },
-  { src: "/photos/haehnchen.jpg", title: "Hähnchen vom Spiess", note: "Mariniert, knusprig, saftig." },
-  { src: "/photos/teller.jpg", title: "Das Buffet", note: "Reis, Bohnen, Farofa und Salate – alles inbegriffen." },
-  { src: "/photos/feijao.jpg", title: "Feijão", note: "Schwarze Bohnen nach brasilianischer Art." },
-  { src: "/photos/saucen.jpg", title: "Saucen", note: "Die Begleiter für jedes Stück Fleisch." },
-  { src: "/photos/schweinebauch.jpg", title: "Schweinebauch", note: "Mit knuspriger Kruste, frisch tranchiert." },
-  { src: "/photos/dessert.jpg", title: "Desserts", note: "Drei wechselnde Kreationen." },
-  { src: "/photos/wein.jpg", title: "Weine", note: "Ausgewählte Flaschen zum Fleisch." },
+  { video: "/video/churra-location.mp4", poster: "/video/churra-location-poster.jpg", title: "Die Location", note: "Brasilianisches Flair mitten in Chur." },
+  { video: "/video/churra-buffet.mp4", poster: "/video/churra-buffet-poster.jpg", title: "Das Buffet", note: "Frisch, bunt und reichhaltig." },
+  { video: "/video/churra-fleisch.mp4", poster: "/video/churra-fleisch-poster.jpg", title: "Das Fleisch", note: "Direkt vom Spiess an Ihren Tisch." },
 ];
 
 /**
@@ -60,6 +56,23 @@ export function Gallery() {
     return () => ctx.revert();
   }, [pinned]);
 
+  // videos play only while the strip is on screen – saves data and battery on phones
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || reducedMotion) return;
+    const vids = Array.from(root.querySelectorAll("video"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      }),
+      { threshold: 0.2 },
+    );
+    vids.forEach((v) => io.observe(v));
+    return () => io.disconnect();
+  }, [reducedMotion]);
+
   return (
     <section ref={rootRef} id="mehr" className={`${styles.section} ${pinned ? styles.pinned : styles.swipe}`}>
       <div ref={trackRef} className={styles.track}>
@@ -67,15 +80,19 @@ export function Gallery() {
           <p className="label">Am Tisch</p>
           <h2 className={styles.title}>Mehr als Fleisch.</h2>
           <p className={styles.lead}>
-            Zum Rodízio gehört ein reichhaltiges Buffet mit brasilianischen Beilagen, Salaten und warmen Spezialitäten –
-            und zum Schluss etwas Süsses.
+            Ein Abend im Churra: brasilianisches Ambiente, ein reichhaltiges Buffet mit Beilagen, Salaten und warmen
+            Spezialitäten – und Fleisch direkt vom Spiess.
           </p>
           {pinned && <p className={styles.hint}>Weiter scrollen →</p>}
         </div>
         {ITEMS.map((it, i) => (
-          <figure key={it.src} className={styles.card} style={{ marginTop: pinned ? `${(i % 3) * 4}vh` : undefined }}>
+          <figure key={it.video} className={styles.card} style={{ marginTop: pinned ? `${(i % 3) * 4}vh` : undefined }}>
             <div className={styles.frame}>
-              <img src={it.src} alt={it.title} data-parallax loading="lazy" />
+              {reducedMotion ? (
+                <img src={it.poster} alt={it.title} loading="lazy" />
+              ) : (
+                <video src={it.video} poster={it.poster} muted loop playsInline preload="none" aria-label={it.title} data-parallax />
+              )}
             </div>
             <figcaption>
               <span className={styles.cardTitle}>{it.title}</span>
